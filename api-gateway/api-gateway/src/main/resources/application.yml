@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          discovery:
+            locator:
+              enabled: true
+          routes:
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/api/v1/auth/**
+              filters:
+                - StripPrefix=2
+
+            - id: posts-service
+              uri: lb://POSTS-SERVICE
+              predicates:
+                - Path=/api/v1/posts/**
+              filters:
+                - StripPrefix=2
+            - id: connection-service
+              uri: lb://CONNECTION-SERVICE  # Match your service name
+              predicates:
+                - Path=/api/v1/core/**
+              filters:
+                - StripPrefix=2
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-server:8761/eureka/
+server:
+  port: 8081
+
+jwt:
+  secretKey: sxsmdjerhbfyervfbwnadmslvewbwaolewsdeb3fyvb2ednwwxqkncb3v4brcnwskmabv7cxecvbnmkl
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.web: DEBUG
+
+    org.springframework.cloud.gateway.server.mvc.handler.GatewayMvcHandlerMapping: TRACE
